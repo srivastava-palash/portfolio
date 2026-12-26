@@ -721,7 +721,7 @@ PREFERRED_ROLES="Head of Platform, DevSecOps Manager, SRE Lead, FinOps Lead"`,
           { cls: "dt-live", text: "  Status:     open_to_opportunities=true" },
           { cls: "dt-blank", text: "" },
           {
-            cls: "dt-ok",
+            cls: "dt-swatch",
             text: "  \u25a0\u25a0\u25a0 \u25a0\u25a0\u25a0 \u25a0\u25a0\u25a0 \u25a0\u25a0\u25a0 \u25a0\u25a0\u25a0 \u25a0\u25a0\u25a0 \u25a0\u25a0\u25a0 \u25a0\u25a0\u25a0",
           },
           { cls: "dt-blank", text: "" },
@@ -1248,6 +1248,16 @@ PREFERRED_ROLES="Head of Platform, DevSecOps Manager, SRE Lead, FinOps Lead"`,
         const match = candidates.find((c) => c.startsWith(v) && c !== v);
         if (match) dtInput.value = match;
       }
+    });
+
+    document.querySelectorAll(".dt-chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        const cmd = chip.getAttribute("data-cmd");
+        if (!cmd) return;
+        handle(cmd);
+        dtBody.scrollTop = dtBody.scrollHeight;
+        dtInput.focus();
+      });
     });
 
     // Exit button
