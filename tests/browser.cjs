@@ -140,7 +140,7 @@ async function audit(page, label) {
       await summary.hover();
       assert.equal(
         await summary.evaluate((el) => getComputedStyle(el).backgroundColor),
-        "rgb(214, 223, 234)"
+        "rgb(227, 225, 218)"
       );
       assert(await summary.locator(".notes-expand").isVisible());
       await summary.click();
@@ -200,8 +200,18 @@ async function audit(page, label) {
     await page.locator("#dt-input").press("Enter");
     assert.match(await page.locator("#dt-body").innerText(), /No such file/);
     await page.locator("#dt-input").press("Tab");
-    // Terminal uses Tab for autocomplete; Shift+Tab still reaches Close.
+    // Terminal uses Tab for autocomplete. Shift+Tab walks back through the
+    // suggestion chips (which must stay keyboard-reachable) to Close.
+    const chipCount = await page.locator(".dt-chip").count();
+    assert(chipCount > 0);
     await page.keyboard.press("Shift+Tab");
+    assert(
+      await page.evaluate(() =>
+        document.activeElement.classList.contains("dt-chip")
+      ),
+      "Shift+Tab from the prompt should reach a suggestion chip"
+    );
+    for (let i = 0; i < chipCount; i++) await page.keyboard.press("Shift+Tab");
     assert.equal(
       await page.evaluate(() => document.activeElement.id),
       "dt-exit"
